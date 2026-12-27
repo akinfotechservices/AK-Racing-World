@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">AK Racing World</string>
+    <string name="publisher_brand">AK INFOTEK</string>
+    <string name="tagline">Race • Ride • Drive • Explore • Conquer</string>
+    <string name="nav_home">Worlds</string>
+    <string name="nav_garage">Garage</string>
+    <string name="nav_ranks">Ranks</string>
+    <string name="nav_profile">Profile</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="continue_playing">Continue Playing</string>
+    <string name="daily_missions">Daily Missions</string>
+    <string name="play_now">PLAY</string>
+    <string name="retry">Retry</string>
+    <string name="next_level">Next Level</string>
+    <string name="back">Back</string>
+    <string name="paused">PAUSED</string>
+    <string name="resume">Resume</string>
+    <string name="exit_race">Exit</string>
+    <string name="world_1">Indian Highway Racer</string>
+    <string name="world_2">Bike Stunt Challenge</string>
+    <string name="world_3">Offroad Adventure India</string>
+    <string name="world_4">Indian Railway Adventure</string>
+    <string name="world_5">Adventure Island Racing</string>
+</resources>

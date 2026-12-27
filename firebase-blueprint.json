@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Unified AK Racing World player profile, wallet balances, progression, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID" },
+        "displayName": { "type": "string", "description": "Public racer name (1..40 chars)" },
+        "avatarCode": { "type": "string", "description": "Selected avatar emblem code" },
+        "language": { "type": "string", "enum": ["en", "hi"], "description": "UI language" },
+        "globalXp": { "type": "integer", "description": "Cumulative global XP" },
+        "globalLevel": { "type": "integer", "description": "Derived global player level (1..100)" },
+        "coins": { "type": "integer", "description": "Soft currency balance" },
+        "gems": { "type": "integer", "description": "Premium currency balance" },
+        "totalStars": { "type": "integer", "description": "Total stars earned across all 5 worlds" },
+        "totalWins": { "type": "integer", "description": "Total completed missions" },
+        "selectedVehicleId": { "type": "string", "description": "Currently equipped vehicle ID" },
+        "ownedVehicleIds": { "type": "array", "description": "Owned vehicle IDs (max 50)" },
+        "graphicsQuality": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "soundEnabled": { "type": "boolean" },
+        "hapticsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarCode",
+        "language",
+        "globalXp",
+        "globalLevel",
+        "coins",
+        "gems",
+        "totalStars",
+        "totalWins",
+        "selectedVehicleId",
+        "ownedVehicleIds",
+        "graphicsQuality",
+        "soundEnabled",
+        "hapticsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Best recorded performance per playable level across the five worlds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "levelId": { "type": "string" },
+        "worldId": { "type": "integer" },
+        "levelNumber": { "type": "integer" },
+        "bestScore": { "type": "integer" },
+        "stars": { "type": "integer" },
+        "bestTimeMs": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "attempts": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "levelId",
+        "worldId",
+        "levelNumber",
+        "bestScore",
+        "stars",
+        "bestTimeMs",
+        "completed",
+        "attempts",
+        "updatedAt"
+      ]
+    },
+    "VehicleUpgrade": {
+      "title": "VehicleUpgrade",
+      "description": "Upgrade levels and cosmetic skin for a vehicle in the unified garage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "engineLevel": { "type": "integer" },
+        "handlingLevel": { "type": "integer" },
+        "brakesLevel": { "type": "integer" },
+        "boostLevel": { "type": "integer" },
+        "selectedSkin": { "type": "string" },
+        "unlocked": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "vehicleId",
+        "engineLevel",
+        "handlingLevel",
+        "brakesLevel",
+        "boostLevel",
+        "selectedSkin",
+        "unlocked",
+        "updatedAt"
+      ]
+    },
+    "EconomyTransaction": {
+      "title": "EconomyTransaction",
+      "description": "Immutable idempotent reward and spend ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventId": { "type": "string" },
+        "currency": { "type": "string", "enum": ["COINS", "GEMS", "XP"] },
+        "delta": { "type": "integer" },
+        "reason": { "type": "string" },
+        "worldId": { "type": "integer" },
+        "levelId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventId", "currency", "delta", "reason", "worldId", "levelId", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Non-PII public leaderboard entry scoped by worldId (0 = global overall).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "worldId": { "type": "integer" },
+        "score": { "type": "integer" },
+        "stars": { "type": "integer" },
+        "globalLevel": { "type": "integer" },
+        "vehicleId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "worldId", "score", "stars", "globalLevel", "vehicleId", "updatedAt"]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Unlocked player achievement badge record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "achievementId": { "type": "string" },
+        "claimed": { "type": "boolean" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "achievementId", "claimed", "unlockedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private player profile, wallet, preferences, and owned inventory."
+    },
+    "/users/{userId}/progress/{levelId}": {
+      "schema": { "$ref": "LevelProgress" },
+      "description": "Per-level completion and star rating records."
+    },
+    "/users/{userId}/vehicles/{vehicleId}": {
+      "schema": { "$ref": "VehicleUpgrade" },
+      "description": "Garage vehicle upgrades and equipped skin."
+    },
+    "/users/{userId}/transactions/{eventId}": {
+      "schema": { "$ref": "EconomyTransaction" },
+      "description": "Immutable idempotent economy transaction history."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "AchievementRecord" },
+      "description": "Unlocked achievement records per user."
+    },
+    "/leaderboards/{entryId}": {
+      "schema": { "$ref": "LeaderboardEntry" },
+      "description": "Public signed-in readable global and per-world leaderboard scores (no PII)."
+    }
+  }
+}

@@ -1,0 +1,274 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(value) {
+      return value is timestamp && value <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.avatarCode is string && data.avatarCode.size() >= 1 && data.avatarCode.size() <= 20 &&
+        data.language in ['en', 'hi'] &&
+        data.globalXp is int && data.globalXp >= 0 && data.globalXp <= 100000000 &&
+        data.globalLevel is int && data.globalLevel >= 1 && data.globalLevel <= 100 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+        data.gems is int && data.gems >= 0 && data.gems <= 10000000 &&
+        data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 1500 &&
+        data.totalWins is int && data.totalWins >= 0 && data.totalWins <= 1000000 &&
+        data.selectedVehicleId is string && data.selectedVehicleId.size() >= 1 && data.selectedVehicleId.size() <= 40 &&
+        data.ownedVehicleIds is list && data.ownedVehicleIds.size() >= 1 && data.ownedVehicleIds.size() <= 50 &&
+        data.ownedVehicleIds[0] is string &&
+        data.graphicsQuality in ['LOW', 'MEDIUM', 'HIGH'] &&
+        data.soundEnabled is bool &&
+        data.hapticsEnabled is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLevelProgress(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.levelId is string && data.levelId.size() >= 3 && data.levelId.size() <= 40 &&
+        data.worldId is int && data.worldId >= 1 && data.worldId <= 5 &&
+        data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 100 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 500000 &&
+        data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+        data.bestTimeMs is int && data.bestTimeMs >= 0 && data.bestTimeMs <= 3600000 &&
+        data.completed is bool &&
+        data.attempts is int && data.attempts >= 1 && data.attempts <= 1000000 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVehicleUpgrade(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.vehicleId is string && data.vehicleId.size() >= 1 && data.vehicleId.size() <= 40 &&
+        data.engineLevel is int && data.engineLevel >= 1 && data.engineLevel <= 10 &&
+        data.handlingLevel is int && data.handlingLevel >= 1 && data.handlingLevel <= 10 &&
+        data.brakesLevel is int && data.brakesLevel >= 1 && data.brakesLevel <= 10 &&
+        data.boostLevel is int && data.boostLevel >= 1 && data.boostLevel <= 10 &&
+        data.selectedSkin is string && data.selectedSkin.size() >= 1 && data.selectedSkin.size() <= 30 &&
+        data.unlocked is bool &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.eventId is string && data.eventId.size() >= 4 && data.eventId.size() <= 100 &&
+        data.currency in ['COINS', 'GEMS', 'XP'] &&
+        data.delta is int && data.delta >= -1000000 && data.delta <= 1000000 &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 80 &&
+        data.worldId is int && data.worldId >= 0 && data.worldId <= 5 &&
+        data.levelId is string && data.levelId.size() <= 40 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAchievement(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.achievementId is string && data.achievementId.size() >= 1 && data.achievementId.size() <= 60 &&
+        data.claimed is bool &&
+        isValidTimestamp(data.unlockedAt);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.worldId is int && data.worldId >= 0 && data.worldId <= 5 &&
+        data.score is int && data.score >= 0 && data.score <= 5000000 &&
+        data.stars is int && data.stars >= 0 && data.stars <= 1500 &&
+        data.globalLevel is int && data.globalLevel >= 1 && data.globalLevel <= 100 &&
+        data.vehicleId is string && data.vehicleId.size() >= 1 && data.vehicleId.size() <= 40 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'avatarCode', 'language', 'globalXp', 'globalLevel',
+          'coins', 'gems', 'totalStars', 'totalWins', 'selectedVehicleId',
+          'ownedVehicleIds', 'graphicsQuality', 'soundEnabled', 'hapticsEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'avatarCode', 'language', 'globalXp', 'globalLevel',
+          'coins', 'gems', 'totalStars', 'totalWins', 'selectedVehicleId',
+          'ownedVehicleIds', 'graphicsQuality', 'soundEnabled', 'hapticsEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarCode', 'language', 'globalXp', 'globalLevel',
+          'coins', 'gems', 'totalStars', 'totalWins', 'selectedVehicleId',
+          'ownedVehicleIds', 'graphicsQuality', 'soundEnabled', 'hapticsEnabled',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /progress/{levelId} {
+        allow get: if isOwner(userId) && isValidId(levelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(levelId) &&
+          incoming().keys().hasAll([
+            'userId', 'levelId', 'worldId', 'levelNumber', 'bestScore',
+            'stars', 'bestTimeMs', 'completed', 'attempts', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'levelId', 'worldId', 'levelNumber', 'bestScore',
+            'stars', 'bestTimeMs', 'completed', 'attempts', 'updatedAt'
+          ]) &&
+          incoming().levelId == levelId &&
+          isValidLevelProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(levelId) &&
+          isValidLevelProgress(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().levelId == existing().levelId &&
+          incoming().worldId == existing().worldId &&
+          incoming().levelNumber == existing().levelNumber &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'bestScore', 'stars', 'bestTimeMs', 'completed', 'attempts', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+
+      match /vehicles/{vehicleId} {
+        allow get: if isOwner(userId) && isValidId(vehicleId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(vehicleId) &&
+          incoming().keys().hasAll([
+            'userId', 'vehicleId', 'engineLevel', 'handlingLevel',
+            'brakesLevel', 'boostLevel', 'selectedSkin', 'unlocked', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'vehicleId', 'engineLevel', 'handlingLevel',
+            'brakesLevel', 'boostLevel', 'selectedSkin', 'unlocked', 'updatedAt'
+          ]) &&
+          incoming().vehicleId == vehicleId &&
+          isValidVehicleUpgrade(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(vehicleId) &&
+          isValidVehicleUpgrade(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().vehicleId == existing().vehicleId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'engineLevel', 'handlingLevel', 'brakesLevel', 'boostLevel',
+            'selectedSkin', 'unlocked', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+
+      match /transactions/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll([
+            'userId', 'eventId', 'currency', 'delta', 'reason', 'worldId', 'levelId', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'eventId', 'currency', 'delta', 'reason', 'worldId', 'levelId', 'createdAt'
+          ]) &&
+          incoming().eventId == eventId &&
+          isValidTransaction(incoming());
+
+        allow update, delete: if false;
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isOwner(userId) && isValidId(achievementId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(achievementId) &&
+          incoming().keys().hasAll(['userId', 'achievementId', 'claimed', 'unlockedAt']) &&
+          incoming().keys().hasOnly(['userId', 'achievementId', 'claimed', 'unlockedAt']) &&
+          incoming().achievementId == achievementId &&
+          isValidAchievement(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(achievementId) &&
+          isValidAchievement(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().achievementId == existing().achievementId &&
+          incoming().unlockedAt == existing().unlockedAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['claimed']);
+
+        allow delete: if false;
+      }
+    }
+
+    match /leaderboards/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && existing().worldId >= 0 && existing().worldId <= 5;
+
+      allow create: if isSignedIn() &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'worldId', 'score', 'stars',
+          'globalLevel', 'vehicleId', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'worldId', 'score', 'stars',
+          'globalLevel', 'vehicleId', 'updatedAt'
+        ]) &&
+        isValidLeaderboardEntry(incoming()) &&
+        entryId == string(incoming().worldId) + '_' + request.auth.uid;
+
+      allow update: if isSignedIn() &&
+        isValidId(entryId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().worldId == existing().worldId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'score', 'stars', 'globalLevel', 'vehicleId', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().userId == request.auth.uid;
+    }
+  }
+}

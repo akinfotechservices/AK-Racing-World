@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">AK रेसिंग वर्ल्ड</string>
+    <string name="publisher_brand">AK इंफोटेक</string>
+    <string name="tagline">रेस • राइड • ड्राइव • एक्सप्लोर • कॉन्कर</string>
+    <string name="nav_home">वर्ल्ड्स</string>
+    <string name="nav_garage">गैराज</string>
+    <string name="nav_ranks">रैंकिंग</string>
+    <string name="nav_profile">प्रोफ़ाइल</string>
+    <string name="sign_in_google">Google से साइन इन करें</string>
+    <string name="sign_out">साइन आउट</string>
+    <string name="continue_playing">खेलना जारी रखें</string>
+    <string name="daily_missions">दैनिक मिशन</string>
+    <string name="play_now">खेलें</string>
+    <string name="retry">फिर से</string>
+    <string name="next_level">अगला लेवल</string>
+    <string name="back">वापस</string>
+    <string name="paused">रुका हुआ</string>
+    <string name="resume">जारी रखें</string>
+    <string name="exit_race">बाहर जाएं</string>
+    <string name="world_1">इंडियन हाईवे रेसर</string>
+    <string name="world_2">बाइक स्टंट चैलेंज</string>
+    <string name="world_3">ऑफरोड एडवेंचर इंडिया</string>
+    <string name="world_4">इंडियन रेलवे एडवेंचर</string>
+    <string name="world_5">एडवेंचर आइलैंड रेसिंग</string>
+</resources>

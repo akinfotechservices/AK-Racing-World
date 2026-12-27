@@ -1,0 +1,6 @@
+{
+  "name": "AK Racing World",
+  "description": "Multi-world Android racing and adventure platform by AK Infotek featuring five playable game worlds, 500 levels, unified garage, progression, offline play, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
